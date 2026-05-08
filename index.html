@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quiz VR: Roma Antica</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <!-- Google Fonts for UI -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- HTML UI Overlay -->
+  <div id="ui-overlay">
+    <div class="glass-panel">
+      <h1>Roma Antica VR</h1>
+      <p>Esplora il Colosseo a 360° e metti alla prova la tua conoscenza dell'Impero Romano.</p>
+      <div class="features">
+        <span>⏱️ 3 Minuti</span>
+        <span>🏆 3 Enigmi</span>
+        <span>🥽 VR Ready</span>
+      </div>
+      <button id="start-btn">Inizia l'Avventura</button>
+    </div>
+  </div>
+
+  <!-- A-Frame Scene -->
+  <a-scene loading-screen="dotsColor: white; backgroundColor: black" vr-mode-ui="enabled: true">
+    <a-assets>
+      <img id="colosseum" src="assets/colosseum.png" crossorigin="anonymous">
+    </a-assets>
+
+    <!-- 360 Sky -->
+    <a-sky src="#colosseum" rotation="0 -90 0"></a-sky>
+
+    <!-- Quiz Manager Component (Logic in app.js) -->
+    <a-entity id="quiz-manager" quiz-logic></a-entity>
+
+    <!-- Camera and Cursor -->
+    <a-entity id="rig" position="0 1.6 0">
+      <a-camera id="camera" look-controls="pointerLockEnabled: false">
+        <a-cursor 
+          id="cursor"
+          animation__click="property: scale; startEvents: click; easing: easeInCubic; dur: 150; from: 0.1 0.1 0.1; to: 1 1 1"
+          animation__fusing="property: fusing; startEvents: fusing; easing: easeInCubic; dur: 1500; from: 1 1 1; to: 0.1 0.1 0.1"
+          animation__mouseleave="property: scale; startEvents: mouseleave; easing: easeInCubic; dur: 500; to: 1 1 1"
+          cursor="fuse: true; fuseTimeout: 1500"
+          position="0 0 -1"
+          geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+          material="color: #FFD700; shader: flat"
+          raycaster="objects: .clickable">
+        </a-cursor>
+      </a-camera>
+    </a-entity>
+
+    <!-- Quiz UI in 3D -->
+    <a-entity id="quiz-container" position="0 1.6 -3" visible="false">
+      <!-- Background Panel -->
+      <a-plane position="0 0 0" width="4" height="2.5" color="#1a1a1a" opacity="0.8" class="panel"></a-plane>
+      
+      <!-- Top Bar: Timer and Score -->
+      <a-text id="timer-text" value="Tempo: 03:00" position="-1.8 1.05 0.01" color="#FFD700" width="3" font="mozillavr"></a-text>
+      <a-text id="score-text" value="Punteggio: 0/3" position="0.9 1.05 0.01" color="#FFD700" width="3" font="mozillavr"></a-text>
+
+      <!-- Question Text -->
+      <a-text id="question-text" value="Domanda qui" position="0 0.5 0.01" align="center" color="#ffffff" width="3.5" font="mozillavr" wrap-count="35"></a-text>
+
+      <!-- Answers Container -->
+      <a-entity id="answers-container" position="0 -0.4 0.01">
+        <!-- Answers will be injected here by app.js -->
+      </a-entity>
+    </a-entity>
+
+    <!-- Result UI in 3D -->
+    <a-entity id="result-container" position="0 1.6 -3" visible="false">
+      <a-plane position="0 0 0" width="3.5" height="2" color="#1a1a1a" opacity="0.9"></a-plane>
+      <a-text id="result-title" value="Quiz Terminato!" position="0 0.5 0.01" align="center" color="#FFD700" width="5" font="mozillavr"></a-text>
+      <a-text id="result-score" value="Hai risposto a 0 su 3 domande." position="0 0 0.01" align="center" color="#ffffff" width="4" font="mozillavr"></a-text>
+      
+      <a-entity class="clickable answer-btn" position="0 -0.6 0.01" geometry="primitive: plane; width: 2; height: 0.4" material="color: #8B0000" id="restart-btn">
+        <a-text value="Riprova" align="center" position="0 0 0.01" color="#ffffff" width="3"></a-text>
+      </a-entity>
+    </a-entity>
+
+  </a-scene>
+
+  <script src="app.js"></script>
+</body>
+</html>
